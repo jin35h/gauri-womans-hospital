@@ -1,0 +1,361 @@
+/* ==========================================================================
+   Crafted Motion & Interactive UI Layer
+   Integrates signature patterns from:
+   1. Animmaster Lib (GSAP choreography, clip-path mask reveals, magnetic CTAs)
+   2. Skiper UI (Notch/glass header, tactile pill tabs, perspective depth cards, smooth accordions)
+   3. Vengeance UI (Pointer-tracking Glow Cards, line-hover links, shine buttons, aurora mesh, infinite marquee)
+   ========================================================================== */
+
+/* 1. VENGEANCE UI: Pointer-Tracking Glow & Spotlight Cards (--mx / --my) */
+.vui-glow-card {
+  position: relative;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo), border-color 0.35s ease;
+  will-change: transform;
+}
+
+.vui-glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(121, 35, 108, 0.55),
+    rgba(234, 213, 233, 0.25) 45%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.vui-glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(245, 231, 241, 0.52),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vui-glow-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+  border-color: rgba(121, 35, 108, 0.28);
+}
+
+.vui-glow-card:hover::before,
+.vui-glow-card:hover::after {
+  opacity: 1;
+}
+
+.vui-glow-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 2. VENGEANCE UI: Line-Hover Origin-Switching Editorial Links */
+.vui-line-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--color-plum);
+}
+
+.vui-line-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.34s var(--ease-out-expo);
+}
+
+.vui-line-link:hover::after,
+.vui-line-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* 3. VENGEANCE UI: Animated Shine Button */
+.vui-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.vui-btn-shine::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  transition: left 0.65s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.vui-btn-shine:hover::after {
+  left: 135%;
+}
+
+/* 4. VENGEANCE UI: Calm Botanical Aurora Mesh */
+.vui-aurora-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.vui-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.58;
+  will-change: transform;
+}
+
+.vui-aurora-blob--1 {
+  width: 440px;
+  height: 440px;
+  background: radial-gradient(circle, rgba(234, 213, 233, 0.9) 0%, rgba(245, 231, 241, 0) 70%);
+  top: -120px;
+  right: -80px;
+  animation: vuiFloatSlow 18s ease-in-out infinite alternate;
+}
+
+.vui-aurora-blob--2 {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(121, 35, 108, 0.14) 0%, rgba(245, 231, 241, 0) 70%);
+  bottom: -100px;
+  left: -60px;
+  animation: vuiFloatSlow 22s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes vuiFloatSlow {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(24px, -18px, 0) scale(1.06); }
+}
+
+/* 5. VENGEANCE UI: Infinite Clinical Trust Marquee */
+.vui-marquee {
+  position: relative;
+  overflow: hidden;
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-white);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.vui-marquee__track {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  width: max-content;
+  animation: vuiMarqueeScroll 36s linear infinite;
+}
+
+.vui-marquee:hover .vui-marquee__track {
+  animation-play-state: paused;
+}
+
+.vui-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-deep-purple);
+  white-space: nowrap;
+}
+
+.vui-marquee__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-plum);
+  opacity: 0.55;
+}
+
+@keyframes vuiMarqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* 6. SKIPER UI: Tactile Pill Tabs & Dynamic Filters */
+.sui-pill-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.sui-pill-tab {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sui-pill-tab:hover {
+  background: var(--color-blush);
+  color: var(--color-plum);
+  transform: translateY(-1px);
+}
+
+.sui-pill-tab.is-active,
+.sui-pill-tab[aria-pressed="true"] {
+  background: var(--color-plum);
+  color: var(--color-white);
+  border-color: var(--color-plum);
+  box-shadow: 0 6px 16px rgba(121, 35, 108, 0.22);
+}
+
+/* 7. SKIPER UI: Smooth Accessible FAQ Accordion */
+.sui-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sui-accordion__item {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sui-accordion__item.is-open {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-subtle);
+}
+
+.sui-accordion__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  padding: 1.15rem 1.35rem;
+  background: transparent;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sui-accordion__icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-blush);
+  color: var(--color-plum);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s var(--ease-out-expo), background-color 0.25s ease, color 0.25s ease;
+}
+
+.sui-accordion__item.is-open .sui-accordion__icon {
+  transform: rotate(45deg);
+  background: var(--color-plum);
+  color: var(--color-white);
+}
+
+.sui-accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s var(--ease-out-expo);
+}
+
+.sui-accordion__item.is-open .sui-accordion__panel {
+  grid-template-rows: 1fr;
+}
+
+.sui-accordion__content {
+  overflow: hidden;
+}
+
+.sui-accordion__inner {
+  padding: 0 1.35rem 1.25rem;
+  color: var(--color-ink-secondary);
+  font-size: 0.96rem;
+  line-height: 1.68;
+}
+
+/* 8. SKIPER UI: Perspective Depth Card (for Clinical Journey) */
+.sui-depth-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem;
+  transition: transform 0.38s var(--ease-out-expo), box-shadow 0.38s var(--ease-out-expo);
+}
+
+.sui-depth-card:hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* 9. ANIMMASTER LIB: Clip-Path Portrait & Media Reveal */
+.aml-reveal-mask {
+  clip-path: inset(0 0 0 0 round var(--radius-lg));
+  transition: clip-path 0.85s var(--ease-out-expo);
+}
+
+.aml-magnetic {
+  will-change: transform;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  .vui-aurora-blob,
+  .vui-marquee__track {
+    animation: none !important;
+  }
+  .vui-glow-card:hover,
+  .sui-depth-card:hover {
+    transform: none !important;
+  }
+}
